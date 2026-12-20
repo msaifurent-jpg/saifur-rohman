@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MOH SAIFURROHMAN — Portofolio Desain Grafis & Video Editing</title>
+    <meta
+      name="description"
+      content="Portofolio minimalis dan responsif karya MOH SAIFURROHMAN yang berfokus pada desain grafis dan video editing."
+    />
+    <meta
+      property="og:title"
+      content="MOH SAIFURROHMAN — Portofolio Desain Grafis & Video Editing"
+    />
+    <meta
+      property="og:description"
+      content="Portofolio minimalis dan responsif karya MOH SAIFURROHMAN yang berfokus pada desain grafis dan video editing."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('portfolio-theme');
+          if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F3F8F9] text-[#142026] antialiased selection:bg-[#142026] selection:text-white dark:bg-[#0B1319] dark:text-[#EEF4F7] dark:selection:bg-[#E6F0F4] dark:selection:text-[#0B1319]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,206 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Helpers
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Verified owner gate: prevents unauthenticated, other Google users, and unverified email spoofing
+    function isOwnerAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'msaifurent@gmail.com';
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list
+        && val.size() <= maxItems
+        && (val.size() == 0 || val[0] is string);
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidBiodata(data) {
+      return isValidString(data.fullName, 1, 120)
+        && isValidString(data.role, 1, 160)
+        && isValidString(data.location, 1, 120)
+        && isValidString(data.availability, 1, 120)
+        && isValidString(data.experience, 1, 120)
+        && isValidString(data.education, 1, 160)
+        && isValidString(data.languages, 1, 120)
+        && isValidString(data.email, 3, 160)
+        && isValidString(data.whatsappNumber, 6, 30)
+        && isValidString(data.bio, 1, 1200)
+        && isValidString(data.photo, 1, 450000)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSiteSettings(data) {
+      return isValidString(data.portfolioTitle, 1, 120)
+        && isValidString(data.portfolioSubtitle, 1, 400)
+        && isValidString(data.contactTitle, 1, 120)
+        && isValidString(data.contactSubtitle, 1, 400)
+        && isValidString(data.footerCopyright, 1, 60)
+        && (data.accentTheme in ['emerald', 'cobalt', 'zinc'])
+        && (data.backgroundPreset in ['mist', 'sunset', 'cloud'])
+        && (data.showCategoryCounts is bool)
+        && (data.socials is list && data.socials.size() <= 12 && (data.socials.size() == 0 || data.socials[0] is map))
+        && isValidStringList(data.graphicSubCategories, 20)
+        && data.graphicSubCategories.size() >= 1
+        && data.updatedAt == request.time;
+    }
+
+    function isValidProject(data) {
+      return isValidId(data.id)
+        && isValidString(data.index, 1, 10)
+        && isValidString(data.title, 1, 160)
+        && (data.category in ['Desain Grafis', 'Video Editing'])
+        && isOptionalString(data, 'subCategory', 80)
+        && isValidString(data.year, 1, 10)
+        && isValidString(data.client, 1, 120)
+        && isValidString(data.role, 1, 120)
+        && isValidString(data.duration, 1, 60)
+        && (data.aspect in ['landscape', 'portrait'])
+        && (!('featured' in data) || data.featured is bool)
+        && isOptionalString(data, 'image', 450000)
+        && isOptionalString(data, 'imageAlt', 300)
+        && isOptionalString(data, 'artboard', 60)
+        && isValidString(data.summary, 1, 800)
+        && isValidString(data.challenge, 1, 1200)
+        && isValidString(data.outcome, 1, 1200)
+        && isValidStringList(data.deliverables, 20)
+        && isValidStringList(data.tools, 20)
+        && (data.sortOrder is number)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidVideo(data) {
+      return isValidId(data.id)
+        && isValidString(data.index, 1, 10)
+        && isValidString(data.title, 1, 160)
+        && isValidString(data.format, 1, 80)
+        && isValidString(data.year, 1, 10)
+        && isValidString(data.client, 1, 120)
+        && isValidString(data.duration, 1, 20)
+        && (data.durationSeconds is number && data.durationSeconds >= 1 && data.durationSeconds <= 86400)
+        && isValidString(data.role, 1, 120)
+        && isOptionalString(data, 'image', 450000)
+        && isOptionalString(data, 'imageAlt', 300)
+        && isOptionalString(data, 'artboard', 60)
+        && isValidString(data.summary, 1, 800)
+        && (data.breakdown is map
+            && data.breakdown.keys().hasAll(['editing', 'colorGrading', 'soundDesign'])
+            && data.breakdown.keys().hasOnly(['editing', 'colorGrading', 'soundDesign'])
+            && isValidString(data.breakdown.editing, 1, 600)
+            && isValidString(data.breakdown.colorGrading, 1, 600)
+            && isValidString(data.breakdown.soundDesign, 1, 600))
+        && isValidString(data.specs, 1, 120)
+        && isValidStringList(data.software, 20)
+        && (data.chapters is list && data.chapters.size() <= 20 && (data.chapters.size() == 0 || data.chapters[0] is map))
+        && (data.sortOrder is number)
+        && data.updatedAt == request.time;
+    }
+
+    // 4. Public Portfolio Singletons (Read-only for visitors, writable ONLY by verified owner)
+    match /siteContent/{docId} {
+      allow get: if isValidId(docId) && (docId == 'biodata' || docId == 'settings');
+      allow list: if false;
+
+      allow create: if isOwnerAdmin()
+        && isValidId(docId)
+        && (
+          (docId == 'biodata'
+            && isValidBiodata(incoming())
+            && incoming().keys().hasAll(['fullName', 'role', 'location', 'availability', 'experience', 'education', 'languages', 'email', 'whatsappNumber', 'bio', 'photo', 'updatedAt'])
+            && incoming().keys().hasOnly(['fullName', 'role', 'location', 'availability', 'experience', 'education', 'languages', 'email', 'whatsappNumber', 'bio', 'photo', 'updatedAt']))
+          ||
+          (docId == 'settings'
+            && isValidSiteSettings(incoming())
+            && incoming().keys().hasAll(['portfolioTitle', 'portfolioSubtitle', 'contactTitle', 'contactSubtitle', 'footerCopyright', 'accentTheme', 'backgroundPreset', 'showCategoryCounts', 'socials', 'graphicSubCategories', 'updatedAt'])
+            && incoming().keys().hasOnly(['portfolioTitle', 'portfolioSubtitle', 'contactTitle', 'contactSubtitle', 'footerCopyright', 'accentTheme', 'backgroundPreset', 'showCategoryCounts', 'socials', 'graphicSubCategories', 'updatedAt']))
+        );
+
+      allow update: if isOwnerAdmin()
+        && isValidId(docId)
+        && (
+          (docId == 'biodata'
+            && isValidBiodata(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'role', 'location', 'availability', 'experience', 'education', 'languages', 'email', 'whatsappNumber', 'bio', 'photo', 'updatedAt']))
+          ||
+          (docId == 'settings'
+            && isValidSiteSettings(incoming())
+            && incoming().diff(existing()).affectedKeys().hasOnly(['portfolioTitle', 'portfolioSubtitle', 'contactTitle', 'contactSubtitle', 'footerCopyright', 'accentTheme', 'backgroundPreset', 'showCategoryCounts', 'socials', 'graphicSubCategories', 'updatedAt']))
+        );
+
+      allow delete: if false;
+    }
+
+    // 5. Public Graphic Design Projects (Read-only for visitors, writable ONLY by verified owner)
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if resource.data.category in ['Desain Grafis', 'Video Editing'];
+
+      allow create: if isOwnerAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().id == projectId
+        && incoming().keys().hasAll(['id', 'index', 'title', 'category', 'year', 'client', 'role', 'duration', 'aspect', 'summary', 'challenge', 'outcome', 'deliverables', 'tools', 'sortOrder', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'index', 'title', 'category', 'subCategory', 'year', 'client', 'role', 'duration', 'aspect', 'featured', 'image', 'imageAlt', 'artboard', 'summary', 'challenge', 'outcome', 'deliverables', 'tools', 'sortOrder', 'updatedAt']);
+
+      allow update: if isOwnerAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['index', 'title', 'category', 'subCategory', 'year', 'client', 'role', 'duration', 'aspect', 'featured', 'image', 'imageAlt', 'artboard', 'summary', 'challenge', 'outcome', 'deliverables', 'tools', 'sortOrder', 'updatedAt']);
+
+      allow delete: if isOwnerAdmin() && isValidId(projectId);
+    }
+
+    // 6. Public Video Editing Projects (Read-only for visitors, writable ONLY by verified owner)
+    match /videos/{videoId} {
+      allow get: if isValidId(videoId);
+      allow list: if resource.data.durationSeconds >= 1;
+
+      allow create: if isOwnerAdmin()
+        && isValidId(videoId)
+        && isValidVideo(incoming())
+        && incoming().id == videoId
+        && incoming().keys().hasAll(['id', 'index', 'title', 'format', 'year', 'client', 'duration', 'durationSeconds', 'role', 'summary', 'breakdown', 'specs', 'software', 'chapters', 'sortOrder', 'updatedAt'])
+        && incoming().keys().hasOnly(['id', 'index', 'title', 'format', 'year', 'client', 'duration', 'durationSeconds', 'role', 'image', 'imageAlt', 'artboard', 'summary', 'breakdown', 'specs', 'software', 'chapters', 'sortOrder', 'updatedAt']);
+
+      allow update: if isOwnerAdmin()
+        && isValidId(videoId)
+        && isValidVideo(incoming())
+        && incoming().id == existing().id
+        && incoming().diff(existing()).affectedKeys().hasOnly(['index', 'title', 'format', 'year', 'client', 'duration', 'durationSeconds', 'role', 'image', 'imageAlt', 'artboard', 'summary', 'breakdown', 'specs', 'software', 'chapters', 'sortOrder', 'updatedAt']);
+
+      allow delete: if isOwnerAdmin() && isValidId(videoId);
+    }
+  }
+}

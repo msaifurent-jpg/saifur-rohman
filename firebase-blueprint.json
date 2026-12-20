@@ -1,0 +1,172 @@
+{
+  "entities": {
+    "Biodata": {
+      "title": "Biodata",
+      "description": "Public profile and biodata displayed at the top of the portfolio landing page.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "availability": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "experience": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "education": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "languages": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "whatsappNumber": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "bio": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "photo": { "type": "string", "minLength": 1, "maxLength": 450000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "role",
+        "location",
+        "availability",
+        "experience",
+        "education",
+        "languages",
+        "email",
+        "whatsappNumber",
+        "bio",
+        "photo",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Landing page headings, theme preferences, social icons, and custom graphic design sub-categories.",
+      "type": "object",
+      "properties": {
+        "portfolioTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "portfolioSubtitle": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "contactTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contactSubtitle": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "footerCopyright": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "accentTheme": { "type": "string", "enum": ["emerald", "cobalt", "zinc"] },
+        "backgroundPreset": { "type": "string", "enum": ["mist", "sunset", "cloud"] },
+        "showCategoryCounts": { "type": "boolean" },
+        "socials": { "type": "array", "description": "Up to 12 social links { label, href }" },
+        "graphicSubCategories": { "type": "array", "description": "Up to 20 custom graphic design sub-category labels" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "portfolioTitle",
+        "portfolioSubtitle",
+        "contactTitle",
+        "contactSubtitle",
+        "footerCopyright",
+        "accentTheme",
+        "backgroundPreset",
+        "showCategoryCounts",
+        "socials",
+        "graphicSubCategories",
+        "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "A graphic design portfolio item displayed in the public gallery and grouped by sub-category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "index": { "type": "string", "maxLength": 10 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Desain Grafis", "Video Editing"] },
+        "subCategory": { "type": "string", "maxLength": 80 },
+        "year": { "type": "string", "maxLength": 10 },
+        "client": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "maxLength": 120 },
+        "duration": { "type": "string", "maxLength": 60 },
+        "aspect": { "type": "string", "enum": ["landscape", "portrait"] },
+        "featured": { "type": "boolean" },
+        "image": { "type": "string", "maxLength": 450000 },
+        "imageAlt": { "type": "string", "maxLength": 300 },
+        "artboard": { "type": "string", "maxLength": 60 },
+        "summary": { "type": "string", "maxLength": 800 },
+        "challenge": { "type": "string", "maxLength": 1200 },
+        "outcome": { "type": "string", "maxLength": 1200 },
+        "deliverables": { "type": "array", "description": "Up to 20 short strings" },
+        "tools": { "type": "array", "description": "Up to 20 short strings" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "index",
+        "title",
+        "category",
+        "year",
+        "client",
+        "role",
+        "duration",
+        "aspect",
+        "summary",
+        "challenge",
+        "outcome",
+        "deliverables",
+        "tools",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "A video editing portfolio entry with breakdown notes and timeline chapters.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "index": { "type": "string", "maxLength": 10 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "format": { "type": "string", "maxLength": 80 },
+        "year": { "type": "string", "maxLength": 10 },
+        "client": { "type": "string", "maxLength": 120 },
+        "duration": { "type": "string", "maxLength": 20 },
+        "durationSeconds": { "type": "number" },
+        "role": { "type": "string", "maxLength": 120 },
+        "image": { "type": "string", "maxLength": 450000 },
+        "imageAlt": { "type": "string", "maxLength": 300 },
+        "artboard": { "type": "string", "maxLength": 60 },
+        "summary": { "type": "string", "maxLength": 800 },
+        "breakdown": { "type": "object" },
+        "specs": { "type": "string", "maxLength": 120 },
+        "software": { "type": "array", "description": "Up to 20 short strings" },
+        "chapters": { "type": "array", "description": "Up to 20 chapter objects" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "index",
+        "title",
+        "format",
+        "year",
+        "client",
+        "duration",
+        "durationSeconds",
+        "role",
+        "summary",
+        "breakdown",
+        "specs",
+        "software",
+        "chapters",
+        "sortOrder",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/Biodata" },
+      "description": "Public read-only singleton docs ('biodata' and 'settings'). Writable exclusively by the verified owner email."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Public portfolio graphic design works. Writable exclusively by the verified owner email."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "Public portfolio video editing works. Writable exclusively by the verified owner email."
+    }
+  }
+}
